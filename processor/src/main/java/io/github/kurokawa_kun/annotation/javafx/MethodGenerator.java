@@ -50,14 +50,14 @@ public class MethodGenerator
                 else
                 {
                     //  オブジェクト型の復帰値を返す場合
-                    if (logic.getReturnType().hasGenericTypeInfo())
+                    if (logic.getReturnType().hasGenericTypeInfo() && !logic.getReturnType().returnsRawGenericTypeInfo())
                     {
                         //  ジェネリクス型を持つ復帰値を返す場合
                         
                         //  型情報の作成
                         List<JCExpression> genericReturnValues = List.nil();
                         ObjectNode objectNodes = new ObjectNode(null);
-                        objectNodes.makeNodes(logic.getGenericTypeNames(), 0);
+                        objectNodes.makeNodes(logic.getBaseClassName() + Utils.getParenthesizedString(logic.getGenericTypeNames()), 0);
                         targetReturnType = treeMaker.TypeApply(Utils.makeQualifiedIdentifier(treeMaker, names, logic.getPropertyType()), objectNodes.getExpressions(objectNodes));
                     }
                     else
@@ -75,7 +75,7 @@ public class MethodGenerator
                     //  ジェネリクス型を持つフィールドを返す場合
                     List<JCExpression> genericReturnValues = List.nil();
                     ObjectNode objectNodes = new ObjectNode(null);
-                    objectNodes.makeNodes(logic.getGenericTypeNames(), 0);                        
+                    objectNodes.makeNodes(logic.getBaseClassName() + Utils.getParenthesizedString(logic.getGenericTypeNames()), 0);
                     targetReturnType = treeMaker.TypeApply(Utils.makeQualifiedIdentifier(treeMaker, names, logic.getPropertyType()), objectNodes.getExpressions(objectNodes));
                 }
                 else
@@ -113,11 +113,11 @@ public class MethodGenerator
         }
         else
         {
-            if (logic.getParameterType().hasGenericTypeInfo())
+            if (logic.getParameterType().hasGenericTypeInfo() && !logic.getParameterType().hasRawGenericTypeInfo())
             {                
                 //  ジェネリクス型を持つパラメータが存在する場合
                 ObjectNode objectNodes = new ObjectNode(null);
-                objectNodes.makeNodes(logic.getGenericTypeNames(), 0);
+                objectNodes.makeNodes(logic.getGenericTypeNames(), 0);  //  境界ワイルドカードが指定された場合、setterメソッドは作れない（エラーにする）ため考慮しない
                 targetParameterName = names.fromString(format.getVariableName());
                 parameterDecls = parameterDecls.append(treeMaker.VarDef
                 (
@@ -313,6 +313,13 @@ public class MethodGenerator
                 this.className.setLength(0);
                 this.className.append(newClassName);
                 this.classType = ClassType.ARRAY;
+            }
+            else if (this.parentNode == null)
+            {
+                String newClassName = this.className.toString();
+                this.className.setLength(0);
+                this.className.append(newClassName);
+                this.classType = ClassType.ROOT_NODE;
             }
         }        
         

@@ -171,7 +171,7 @@ public class AccessorMain extends AbstractProcessor
                 case INTERFACE:
                 case ENUM:
                 case RECORD:
-                case ANNOTATION_TYPE:
+                //case ANNOTATION_TYPE:  //  アノテーションの宣言の中にメソッドの実装は持てないため無視する
                 {
                     //  フィールドを持つ可能性のある入れ子の要素を見つけた場合は再帰的に探索する                    
                     inspectAstElements(element);
@@ -226,6 +226,13 @@ public class AccessorMain extends AbstractProcessor
                             return;
                         }
                         
+                        if (methodDescriptorFactory.getAnnotation().equals(Utils.FX_SETTER) && (Utils.hasUpperBoundedWildcard(elementType) || Utils.hasUpperBoundedWildcard(elementType)))
+                        {
+                            //  型情報に上限/下限境界ワイルドカードを持つプロパティのsetterメソッドを作ろうとした
+                            messager.printMessage(Diagnostic.Kind.ERROR, MessageFormat.format(this.messageBundle.getString("platform.annotation.javafx.error.setterwithboundedwildcard"), elementType, fieldName));
+                            return;
+                        }
+                        
                         //  accessアトリビュートの取得
                         Access accessPrivilege = Access.convertFromVariableElement(Utils.getCurrentAnnotationAttribute(this.elementUtils, annotationMirror, "access"));
                         //  アトリビュートが変更されていない場合はデフォルト値を設定する
@@ -245,6 +252,12 @@ public class AccessorMain extends AbstractProcessor
                         
                         //  ここでメソッドディスクリプタを作成する
                         MethodDescriptor methodDescriptor = methodDescriptorFactory.makeMethodDescriptor();
+                        
+                        //  インターフェース内のメソッドの場合、finalの指定は外す
+                        if (classElement.getKind() == ElementKind.INTERFACE)
+                        {
+                            methodDescriptor.getFormat().setFinal(false);
+                        }
                         
                         //  アノテーションについているパラメタを取得してファクトリに渡す
                         String methodPrefix = (String) Utils.getCurrentAnnotationAttribute(this.elementUtils, annotationMirror, "prefix");
@@ -293,7 +306,7 @@ public class AccessorMain extends AbstractProcessor
                         }
                         
                         //  フィールドがpublicになっていないかチェック
-                        if (!methodDescriptorFactory.checkAccessPrivilege())
+                        if (!methodDescriptorFactory.checkAccessPrivilege() && classElement.getKind() != ElementKind.INTERFACE)
                         {
                             if (Validators.isPublic(element))
                             {
@@ -303,6 +316,18 @@ public class AccessorMain extends AbstractProcessor
                             {
                                 messager.printMessage(Diagnostic.Kind.WARNING, MessageFormat.format(this.messageBundle.getString("platform.annotation.javafx.warning.loweraccessmethod"), fieldName));
                             }
+                        }
+                        
+                        if (methodDescriptorFactory.getAnnotation().equals(Utils.FX_GETTER) && Utils.hasLowerBoundedWildcard(elementType))
+                        {
+                            //  型情報に下限境界ワイルドカードを持つプロパティのgetterメソッドを作ろうとした
+                            messager.printMessage(Diagnostic.Kind.WARNING, MessageFormat.format(this.messageBundle.getString("platform.annotation.javafx.warning.getterwithlowerboundedwildcard"), elementType, fieldName));
+                        }
+                        
+                        if (methodDescriptorFactory.getAnnotation().equals(Utils.FX_PROPERTY) && Utils.hasLowerBoundedWildcard(elementType))
+                        {
+                            //  型情報に下限境界ワイルドカードを持つプロパティのpropertyメソッドを作ろうとした
+                            messager.printMessage(Diagnostic.Kind.WARNING, MessageFormat.format(this.messageBundle.getString("platform.annotation.javafx.warning.propertywithlowerboundedwildcard"), elementType, fieldName));
                         }
                         
                         //trace.showMessage("Now generating a new method...");

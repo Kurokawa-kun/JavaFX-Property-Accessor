@@ -10,7 +10,8 @@ import lombok.*;
 public class MethodDescriptorFactory
 {
     /*
-        メモ：このクラスがMethodDescriptorを作成するにあたって考慮すべきことは以下：
+        メモ：
+        このクラスがMethodDescriptorを作成するにあたって考慮すべきことは以下の通り：
         ・このエレメントについているアノテーションの種類
         ・boolean型の値を持つプロパティか
         ・プリミティブ型かオブジェクト型か
@@ -40,7 +41,7 @@ public class MethodDescriptorFactory
     @Getter
     private boolean canMakeProperty = false;
     @Getter
-    private ValueType annotatedValueType = null;    //  指定された型情報。この通りに作られる保証はない    
+    private ValueType annotatedValueType = null;    //  プリミティブ型かオブジェクト型か。この通りに作られる保証はない    
     @Getter
     private ValueType definitiveValueType = null;
     @Getter
@@ -59,8 +60,6 @@ public class MethodDescriptorFactory
     private MemberType definitiveMemberType = null;  //  static有無の指定はソースで書かれていることを変更しようがないのでチェック等は行わない    
     @Getter
     private PropertyType propertyType = null;   //  プロパティの種類
-//    @Getter
-//    private String baseClassName = null;  //  指定されたプロパティの最も基底となるインターフェース（ReadOnlyPropertyインターフェース）
     @Getter @Setter
     private String parameterType = null;    //  プロパティがやり取りする型の情報
     
@@ -76,7 +75,7 @@ public class MethodDescriptorFactory
         this.typeUtils = typeUtils;
         this.annotation = annotation;
         this.baseClassName = Utils.getBaseClassName(elementType);
-        this.genericTypeNames = Utils.getGenericTypeNames(elementType);
+        this.genericTypeNames = Utils.getGenericTypeNames(elementType, false);
     }
     
     //  プロパティの種類を設定する
@@ -137,6 +136,7 @@ public class MethodDescriptorFactory
                 
                 if (this.canMakePrimitive && this.canMakeObject)
                 {
+                    //  プリミティブ型にもオブジェクト型にも対応しているプロパティの場合
                     switch (this.annotatedValueType)
                     {
                         case OBJECT:
@@ -157,6 +157,9 @@ public class MethodDescriptorFactory
                 }
                 else if (this.canMakePrimitive && !this.canMakeObject)
                 {
+                    //  プリミティブ型にのみ対応しているプロパティの場合
+                    //  ※ プリミティブ型に対応しているプロパティは必ずオブジェクト型にも対応しているので、
+                    //     この判定ロジックは多分いらない。次版で直したい…。
                     switch (this.annotatedValueType)
                     {
                         case PRIMITIVE:
@@ -178,6 +181,7 @@ public class MethodDescriptorFactory
                 }
                 else if (!this.canMakePrimitive && this.canMakeObject)
                 {
+                    //  オブジェクト型のみ対応しているプロパティの場合
                     switch (this.annotatedValueType)
                     {
                         case OBJECT:
@@ -357,7 +361,17 @@ public class MethodDescriptorFactory
                     else if (!this.genericTypeNames.isEmpty())
                     {
                         //  ジェネリクスを含む型の場合
-                        methodDescriptor = new GenericObjectGetterMethodDescriptor("getValue", this.genericTypeNames);
+                        if (this.parameterType.equals("java.lang.Object"))
+                        {
+                            //  ObjectPropertyの場合
+                            methodDescriptor = new GenericRawObjectGetterMethodDescriptor("getValue", this.genericTypeNames);
+                            this.parameterType = this.genericTypeNames;
+                        }
+                        else
+                        {
+                            //  それ以外
+                            methodDescriptor = new GenericObjectGetterMethodDescriptor("getValue", this.genericTypeNames);              
+                        }
                     }
                     else
                     {
@@ -378,7 +392,17 @@ public class MethodDescriptorFactory
                 else if (!this.genericTypeNames.isEmpty())
                 {
                     //  ジェネリクスを含む型の場合
-                    methodDescriptor = new GenericObjectSetterMethodDescriptor("setValue", this.genericTypeNames);
+                    if (this.parameterType.equals("java.lang.Object"))
+                    {
+                        //  ObjectPropertyの場合
+                        methodDescriptor = new GenericRawObjectSetterMethodDescriptor("setValue", this.genericTypeNames);
+                        this.parameterType = this.genericTypeNames;
+                    }
+                    else
+                    {
+                        //  それ以外
+                        methodDescriptor = new GenericObjectSetterMethodDescriptor("setValue", this.genericTypeNames);
+                    }
                 }
                 else
                 {

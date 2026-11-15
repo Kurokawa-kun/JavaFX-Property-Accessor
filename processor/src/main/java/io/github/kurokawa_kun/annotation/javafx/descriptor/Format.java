@@ -28,18 +28,23 @@ public class Format implements DebugInfo
     
     public void setAccess(Access access)
     {
-        flags |= access.getFlag();
+        this.flags |= access.getFlag();
     }
     
     public void setMemberType(MemberType memberType)
     {
-        flags |= memberType.getFlag();
-        flags |= Flags.FINAL;    //  作成するメソッドは常にfinalにする必要があるため
+        this.flags |= memberType.getFlag();
     }
     
     public long getFlags()
     {
         return this.flags;
+    }
+    
+    //  作成されるメソッドにfinalの指定をつけるか
+    public void setFinal(boolean finalFlag)
+    {
+        this.flags = finalFlag ? (this.flags | Flags.FINAL) : (this.flags & ~Flags.FINAL);
     }
     
     //  外部から呼び出しできないコンストラクタ
@@ -54,6 +59,7 @@ public class Format implements DebugInfo
         this.methodSuffix = methodSuffix;
         this.variableName = variableName;
         this.checkSuffixDuplicate = checkSuffixDuplicate;
+        this.setFinal(true);  //  デフォルトではfinalメソッドを作成する
     }
     
     public static Format makeGetterInstance()

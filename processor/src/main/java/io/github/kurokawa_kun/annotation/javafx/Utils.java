@@ -381,20 +381,53 @@ public class Utils
     }
     
     //  型情報を含むクラス名から型情報だけを抽出する
-    //  （※ 本来この処理はいらない。次版で消したい）
-    public static String getGenericTypeNames(String elementType)
+    //  parenthesizedがtrueの場合は<>の括弧つきの型情報、falseの場合は型情報のみ
+    public static String getGenericTypeNames(String elementType, boolean parenthesized)
     {
         // 最初に出現する'<'と最後に出現する'>'の位置を取得
         int firstIndex = elementType.indexOf('<');
         int lastIndex = elementType.lastIndexOf('>');
         
-        if (firstIndex != -1 && lastIndex != -1)
+        if (firstIndex != -1 && lastIndex != -1 && firstIndex < lastIndex)
         {
-            //  '<'と'>'が両方存在する場合は範囲内の文字列を返す
-            return elementType.substring(firstIndex);
+            if (parenthesized)
+            {
+                return elementType.substring(firstIndex, lastIndex + 1);
+            }
+            else
+            {
+                return elementType.substring(firstIndex + 1, lastIndex);
+            }
         }
         
         // 型情報が含まれていない場合は空文字を返す
         return "";
+    }
+    
+    // 指定された文字列に<>括弧をつけて返す
+    public static String getParenthesizedString(String string)
+    {
+        return "<" + string + ">";
+    }
+    
+    //  型情報に上限境界ワイルドカードが含まれているかを返す
+    public static boolean hasUpperBoundedWildcard(String typeInfo)
+    {
+        if (typeInfo == null)
+        {
+            return false;
+        }
+        
+        return typeInfo.contains("? extends ");
+    }
+    //  型情報に下限境界ワイルドカードが含まれているかを返す
+    public static boolean hasLowerBoundedWildcard(String typeInfo)
+    {
+        if (typeInfo == null)
+        {
+            return false;
+        }
+        
+        return typeInfo.contains("? super ");
     }
 }

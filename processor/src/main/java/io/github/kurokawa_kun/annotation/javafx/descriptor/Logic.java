@@ -52,7 +52,11 @@ public class Logic implements DebugInfo
     public static Logic makeVoidGenericObjectLogic()
     {
         return new Logic("Logic:VoidGenericObjectLogic", ReturnType.VOID, ParameterType.GENERIC_OBJECT_PARAMETER);
-    }    
+    }
+    public static Logic makeVoidGenericRawObjectLogic()
+    {
+        return new Logic("Logic:VoidGenericRawObjectLogic", ReturnType.VOID, ParameterType.GENERIC_RAW_OBJECT_PARAMETER);
+    }
     public static Logic makeReturnFieldLogic()
     {
         return new Logic("Logic:ReturnFieldLogic", ReturnType.RETURN_FIELD, ParameterType.NO_PARAMETER);
@@ -84,8 +88,11 @@ public class Logic implements DebugInfo
     public static Logic makeReturnGenericObjectLogic()
     {
         return new Logic("Logic:ReturnGenericObjectLogic", ReturnType.RETURN_GENERIC_OBJECT_VALUE, ParameterType.NO_PARAMETER);
+    }    
+    public static Logic makeReturnGenericRawObjectLogic()
+    {
+        return new Logic("Logic:ReturnGenericRawObjectLogic", ReturnType.RETURN_GENERIC_RAW_OBJECT_VALUE, ParameterType.NO_PARAMETER);
     }
-    
     
     public String getDebugInfo()
     {
