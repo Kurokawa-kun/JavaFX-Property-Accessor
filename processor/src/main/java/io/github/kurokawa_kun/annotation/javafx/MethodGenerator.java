@@ -117,7 +117,7 @@ public class MethodGenerator
             {                
                 //  ジェネリクス型を持つパラメータが存在する場合
                 ObjectNode objectNodes = new ObjectNode(null);
-                objectNodes.makeNodes(logic.getGenericTypeNames(), 0);  //  境界ワイルドカードが指定された場合、setterメソッドは作れない（エラーにする）ため考慮しない
+                objectNodes.makeNodes(logic.getBaseClassName() + Utils.getParenthesizedString(logic.getGenericTypeNames()), 0);
                 targetParameterName = names.fromString(format.getVariableName());
                 parameterDecls = parameterDecls.append(treeMaker.VarDef
                 (
