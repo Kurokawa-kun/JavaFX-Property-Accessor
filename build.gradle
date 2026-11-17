@@ -2,6 +2,7 @@ plugins
 {
     id 'java-library'
     id 'maven-publish'
+    id 'java-gradle-plugin'
 }
 
 repositories
@@ -9,11 +10,44 @@ repositories
     mavenCentral()
 }
 
-java
+group = 'io.github.kurokawa_kun'
+version = '0.9.0'
+
+//  Maven形式の公開物の定義
+publishing
 {
-    toolchain
+    publications
     {
-        languageVersion = JavaLanguageVersion.of(17)
+        pluginMaven(MavenPublication) 
+        {
+            artifactId = 'javafx-property-accessor'
+        }
+    }
+}
+
+//  Gradleプラグインの定義
+gradlePlugin
+{
+    plugins
+    {
+        JavaFxAccessorPlugin
+        {
+            id = 'io.github.kurokawa_kun.javafx-property-accessor-plugin'
+            implementationClass = 'io.github.kurokawa_kun.annotation.javafx.PluginMain'
+            displayName = 'JavaFX Property Accessor Plugin'
+            description = 'An annotation processor and property accessor generator plugin for JavaFX.'            
+        }
+    }
+}
+
+//  作成するjarファイルの設定
+jar
+{
+    manifest
+    {
+        attributes('Implementation-Title': 'JavaFX-Property-Accesor')
+        attributes('Implementation-Version': '0.9.0')
+        attributes('Automatic-Module-Name': 'io.github.kurokawa_kun.javafx.propertyaccessor')
     }
 }
 
@@ -25,27 +59,11 @@ dependencies
     testCompileOnly 'org.projectlombok:lombok:1.18.48'
 }
 
-group = 'io.github.kurokawa_kun'
-version = '0.9.0'
-
-//  自分自身の定義
-publishing
+java
 {
-    publications
+    toolchain
     {
-        mavenJava(MavenPublication)
-        {
-            artifactId = 'javafx-property-accessor'
-            from components.java
-        }
-    }
-}
-
-jar
-{
-    manifest
-    {
-        attributes('Automatic-Module-Name': 'JavaFxPropertyAccessor')
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 

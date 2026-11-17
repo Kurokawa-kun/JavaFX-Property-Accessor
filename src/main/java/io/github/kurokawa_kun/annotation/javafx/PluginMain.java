@@ -3,7 +3,7 @@ import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.tasks.compile.JavaCompile;
 
-public class JavaFxPropertyAccessorPlugin implements Plugin<Project>
+public class PluginMain implements Plugin<Project>
 {
     @Override
     public void apply(Project project) 

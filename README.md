@@ -3,15 +3,15 @@
 JavaFXプロパティのアクセサメソッドを自動作成できるアノテーションプロセッサです。実行中のコンパイラのASTを直接書き換える手法をとっています。一応の機能は完成したので公開します。バージョン0.9 Betaといったところ。
 
 プロジェクトの構成は以下の通り。
-- **JavaFX-Property-Accessor**：ルートプロジェクト
-- **processor**：アノテーションプロセッサ本体が格納されたサブプロジェクト
-- **plugin**：アノテーションプロセッサをgradleプラグインとして使うためのラッパーが格納されたサブプロジェクト
+- **JavaFX-Property-Accessor**：プロジェクト本体。アノテーションプロセッサ本体とGradleプラグインがこちらに格納されています。
+- ~~**processor**：アノテーションプロセッサ本体が格納されたサブプロジェクト~~
+- ~~**plugin**：アノテーションプロセッサをgradleプラグインとして使うためのラッパーが格納されたサブプロジェクト~~
 - ~~**examples**：サンプルプログラムの入ったサブプロジェクト~~
 
 examplesプロジェクトは別プロジェクトに分けました。[リンクはこちら](https://github.com/Kurokawa-kun/JavaFX-Property-Accessor-Examples)。
 
 ## アクセサメソッドについて
-JavaFXのプロパティを作成するには以下3つのアクセサメソッドを用意する必要があります。本アノテーションプロセッサを使うことでこれらを自動作成することが可能です。
+JavaFXのプロパティには以下3つのアクセサメソッドが必要になります。
 ```
     //  JavaFXプロパティ
     private StringProperty text = new SimpleStringProperty();
@@ -34,6 +34,15 @@ JavaFXのプロパティを作成するには以下3つのアクセサメソッ�
         return this.text;
     }
 ```
+本アノテーションプロセッサを使うことでこれらを自動作成することが可能です。
+```
+    //  JavaFXプロパティ
+    @FxGetter
+    @FxSetter
+    @FxProperty
+    private StringProperty text = new SimpleStringProperty();
+```
+
 ## サポートしているJavaのバージョン
 サポートしているJavaのバージョンは以下の通りです。
 | バージョン | サポート | 補足 |
@@ -45,14 +54,14 @@ JavaFXのプロパティを作成するには以下3つのアクセサメソッ�
 
 ## 使用方法
 ### ビルドとローカルリポジトリへの公開
-ルートプロジェクトで以下のコマンドを実行します。
+以下のコマンドを実行します。
 ``` 
 gradle build
 ```
-ビルドが成功するとpublishToMavenLocalコマンド（ローカルリポジトリへの公開）も自動的に実行され、ローカルリポジトリとして使用できるようになります。
+ビルドが成功するとpublishToMavenLocalコマンド（ローカルリポジトリへの公開）も自動的に実行され、ローカルリポジトリからGradleプラグインとして利用できるようになります。
 
 ### プラグインの利用
-利用する側のプロジェクトのbuild.gradleに以下の記述を追加してください。
+利用する側のプロジェクトの build.gradle に以下の記述を追加してください。
 ```
 plugins
 {
@@ -83,29 +92,31 @@ pluginManagement
     }
 }
 ```
-Java 9以降のモジュールシステムを利用する場合は module-info.java に以下の記述を追加してください。
+Java 9以降のモジュールシステムを利用するプログラムの場合は module-info.java に以下の記述を追加してください。
 ```
 module yourmodulename
 {
-    requires JavaFxPropertyAccessor;
+    requires io.github.kurokawa_kun.javafx.propertyaccessor;
 }
 ```
 [こちら](https://github.com/Kurokawa-kun/JavaFX-Property-Accessor-Examples) にサンプルコードが入ったプロジェクトを収めたリポジトリがあります。よければお使いください。
 
 ### アノテーションの使用
-JavaFXのプロパティフィールドに以下のアノテーションをつけてビルドしてください。
+上述の通り、JavaFXのプロパティフィールドに以下のアノテーションをつけてビルドしてください。
 - @FxGetter
 - @FxSetter
 - @FxProperty
 
+例：
 ```
 import io.github.kurokawa_kun.annotation.javafx.*;
+import io.github.kurokawa_kun.annotation.javafx.type.*;
 import javafx.beans.property.*;
 
 public class App1
 {
-    @FxSetter
     @FxGetter
+    @FxSetter
     @FxProperty
     private IntegerProperty fontSize = new SimpleIntegerProperty(20);  //  アクセサをつけるプロパティ
     private IntegerProperty boundFontSize = new SimpleIntegerProperty();  //  付加されたプロパティメソッドを用いて値をバインドする
@@ -114,10 +125,10 @@ public class App1
     {
         //  ソースコード中に存在しない（App1クラスが保持していない）メソッドを呼び出している
         boundFontSize.bind(this.fontSizeProperty());        
-        System.out.println("Current font size:" + this.getFontSize());
+        System.out.println("Current font size: " + this.getFontSize());
         this.setFontSize(30);
-        System.out.println("Current font size:" + this.getFontSize());
-        System.out.println("Current bound font size:" + this.boundFontSize.get());
+        System.out.println("Current font size: " + this.getFontSize());
+        System.out.println("Current bound font size: " + this.boundFontSize.get());
     }
     
     public static void main(String[] args)

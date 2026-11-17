@@ -358,11 +358,17 @@ public class AccessorMain extends AbstractProcessor
     private void dumpClassDecl(JCClassDecl classDecl)
     {
         Utils.TraceMessager trace = Utils.TraceMessager.getInstance();
-        trace.showMessage("The cuurent AST tree info:");
-        classDecl.defs.stream().forEach(c -> 
+        trace.showMessage("The current AST info -");
+        for (int i = 0; i < classDecl.defs.size(); i++)
         {
-            trace.showMessage("--  " + c.getKind() + "  --");
-            trace.showMessage(c.getTree().toString());
-        });
+            if (i != 0)
+            {
+                trace.showMessage("--");
+            }
+            JCTree tree = classDecl.defs.get(i);
+            trace.showMessage("Element type: " + tree.getKind());
+            trace.showMessage("Tree info   : ");
+            trace.showMessage(tree.getTree().toString());
+        }
     }    
 }
