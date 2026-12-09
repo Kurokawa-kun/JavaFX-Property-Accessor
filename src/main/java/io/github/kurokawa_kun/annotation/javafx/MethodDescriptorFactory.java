@@ -233,7 +233,7 @@ public class MethodDescriptorFactory
                 {
                     //  ReadOnlyPropertyを返却するメソッドを作成する
                     this.definitiveValueType = ValueType.OBJECT;
-                    this.parameterType = Utils.READ_ONLY_PROPERTY;
+                    this.parameterType = this.baseClassName;
                     this.definitiveReadOnly = true;
                 }                
                 else if (this.canMakeReadOnlyProperty && this.canMakeProperty && !extWrapper && this.annotatedReadOnly)
@@ -254,7 +254,7 @@ public class MethodDescriptorFactory
                 {
                     //  ReadOnlyPropertyを返却するメソッドを作成する
                     this.definitiveValueType = ValueType.OBJECT;
-                    this.parameterType = Utils.READ_ONLY_PROPERTY;
+                    this.parameterType = this.baseClassName;
                     this.definitiveReadOnly = true;
                 }
                 else
