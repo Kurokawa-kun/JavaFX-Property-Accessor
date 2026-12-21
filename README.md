@@ -231,6 +231,26 @@ public class MyApp
   </tbody>
 </table>
 
+## しくみについて
+javacは下図に示すステップでソースコードのコンパイルを行っています。
+<table>
+  <tr>
+    <td><img src="docs/images/java-compilation-process1.png" alt="参考：コンパイル時に行われること1"></td>
+    <td><img src="docs/images/java-compilation-process2.png" alt="参考：コンパイル時に行われること2"></td>
+    <td><img src="docs/images/java-compilation-process3.png" alt="参考：コンパイル時に行われること3"></td>
+  </tr>
+</table>
+
+Javaの仕様により、コンパイル中のソースコードの内容を書き換えることができません（別名のソースファイルを作成することは可能）。
+
+<img src="docs/images/annotation-processor-overview.png" alt="アノテーションプロセッサの役割" width="33%">
+
+そこでコンパイル時にAST（抽象構文木）を動的に書き換えることで既存のソースコードに処理を挟み込んでいます（先ほどの図のステップ2のところ）。
+
+以下はコンパイル時にソースコードから作られたASTの情報を表示したものです。ソースコードに存在していないメソッドが追加されているのが分かると思います。
+
+<img src="docs/images/ast-info1.png" width="33%">
+
 ## 今後について
 今後の予定は以下の通り。手が空いたらやります。
 1. リファクタリングの実施。突貫工事と仕様変更を繰り返したためソースが汚いです。冗長な変数や冗長なif文がかなりあります😅
