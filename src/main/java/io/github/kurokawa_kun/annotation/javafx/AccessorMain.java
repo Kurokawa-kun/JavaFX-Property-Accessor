@@ -56,20 +56,20 @@ public class AccessorMain extends AbstractProcessor
         /*
             バージョンチェックについて補足：
             
-            Java 17～26の間で警告メッセージなく動作するようにしたいので、
+            Java 17～27の間で警告メッセージなく動作するようにしたいので、
             動的なバージョンチェック(※)を行っている。
 
-            ※ その実行環境がサポートしている、かつ26を超えない数字をサポートしているものとして返す。
+            ※ その実行環境がサポートしている、かつ27を超えない数字をサポートしているものとして返す。
 
             @SupportedSourceVersionアノテーションに古いバージョン（例えばJava 17）を直に指定すると
             それ以降のバージョンで警告メッセージが表示されてしまう。一方、新しいバージョン（例えばJava 26）を直に指定すると
             古いバージョンの形式でビルドができない（その時点でSourceVersion.RELEASE_26が存在しないから）ためこのようにしている。
             
-            Java 16以前ではもともと動作しない。Java 27以降で動作させた場合、警告メッセージが表示される。これは仕様通り。
+            Java 16以前ではもともと動作しない。Java 28以降で動作させた場合、警告メッセージが表示される。これは仕様通り。
         */
         SourceVersion latestValidVersion = null;
         
-        for (int versionNumber = 17; versionNumber <= 26; versionNumber++)
+        for (int versionNumber = 17; versionNumber <= 27; versionNumber++)
         {
             try
             {
